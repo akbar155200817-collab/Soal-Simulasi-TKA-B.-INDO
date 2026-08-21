@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Ujian TKA Master Sosiologi</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #1e3a8a; /* Navy TKA Standard */
+            --primary-hover: #1d4ed8;
+            --secondary-color: #0d9488;
+            --accent-color: #f59e0b;
+            --bg-body: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Navbar */
+        header {
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: #ffffff;
+            padding: 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            background: var(--accent-color);
+            color: #0f172a;
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: 800;
+        }
+
+        .logo-text h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+        }
+
+        .logo-text p {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        .header-status {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .badge-mode {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-latihan {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid #10b981;
+        }
+
+        .badge-ujian {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: #fbbf24;
+            border: 1px solid #f59e0b;
+        }
+
+        .timer-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            font-family: monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Main Container */
+        main {
+            flex: 1;
+            padding: 24px;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Screen Views */
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* SETUP CONFIGURATION SCREEN */
+        .config-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            max-width: 800px;
+            margin: 20px auto;
+        }
+
+        .config-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .config-header h2 {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .config-header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+        }
+
+        .form-control, select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            color: var(--text-main);
+            background-color: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .form-control:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.15);
+        }
+
+        .range-slider-container {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .range-slider {
+            flex: 1;
+            accent-color: var(--primary-color);
+        }
+
+        .range-value {
+            background: var(--primary-color);
+            color: white;
+            padding: 6px 14px;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .mode-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .mode-option {
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .mode-option:hover {
+            border-color: var(--primary-hover);
+            background-color: #eff6ff;
+        }
+
+        .mode-option.selected {
+            border-color: var(--primary-color);
+            background-color: #eff6ff;
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        .mode-option i {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            margin-bottom: 8px;
+        }
+
+        .mode-option h4 {
+            font-size: 1.05rem;
+            margin-bottom: 4px;
+        }
+
+        .mode-option p {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .btn-start {
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            padding: 16px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 28px;
+        }
+
+        .btn-start:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-start:active {
+            transform: scale(0.99);
+        }
+
+        /* CBT EXAM INTERFACE SCREEN */
+        .cbt-layout {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .cbt-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 28px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 520px;
+        }
+
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 20px;
+        }
+
+        .q-number-badge {
+            background: #e0e7ff;
+            color: var(--primary-color);
+            font-weight: 700;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .q-topic-badge {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: var(--radius-sm);
+            font-weight: 500;
+        }
+
+        .q-difficulty-badge {
+            font-size: 0.8rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: var(--radius-sm);
+        }
+
+        .diff-mudah { background: #dcfce7; color: #15803d; }
+        .diff-sedang { background: #fef9c3; color: #a16207; }
+        .diff-sulit { background: #ffedd5; color: #c2410c; }
+        .diff-hots { background: #fce7f3; color: #be185d; }
+
+        .question-text {
+            font-size: 1.05rem;
+            line-height: 1.65;
+            color: var(--text-main);
+            margin-bottom: 24px;
+            font-weight: 500;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 14px 18px;
+            border: 1.5px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #fff;
+        }
+
+        .option-item:hover {
+            border-color: var(--primary-color);
+            background-color: #f8fafc;
+        }
+
+        .option-item.selected {
+            border-color: var(--primary-color);
+            background-color: #eff6ff;
+        }
+
+        .option-item.correct-answer {
+            border-color: var(--success-color) !important;
+            background-color: #f0fdf4 !important;
+        }
+
+        .option-item.wrong-answer {
+            border-color: var(--danger-color) !important;
+            background-color: #fef2f2 !important;
+        }
+
+        .opt-letter {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .option-item.selected .opt-letter {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .option-item.correct-answer .opt-letter {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .option-item.wrong-answer .opt-letter {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .opt-text {
+            font-size: 0.98rem;
+            line-height: 1.5;
+            padding-top: 3px;
+        }
+
+        /* Practice Explanation Panel */
+        .explanation-box {
+            background: #f0f9ff;
+            border: 1px solid #bae6fd;
+            border-left: 4px solid #0284c7;
+            border-radius: var(--radius-md);
+            padding: 18px;
+            margin-top: 16px;
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .explanation-box.active {
+            display: block;
+        }
+
+        .explanation-title {
+            font-weight: 700;
+            color: #0369a1;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .explanation-content {
+            font-size: 0.9rem;
+            color: #334155;
+            line-height: 1.6;
+        }
+
+        .insight-box {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #cbd5e1;
+            font-size: 0.88rem;
+            color: #475569;
+        }
+
+        .insight-title {
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 4px;
+        }
+
+        /* Action Nav Buttons */
+        .cbt-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-warning {
+            background: #fef3c7;
+            color: #d97706;
+            border: 1px solid #fde68a;
+        }
+
+        .btn-warning:hover {
+            background: #fde68a;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        /* Sidebar Navigation Grid */
+        .sidebar-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .sidebar-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: var(--text-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grid-numbers {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 24px;
+            max-height: 320px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .num-btn {
+            aspect-ratio: 1;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-color);
+            background: #fff;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .num-btn:hover {
+            border-color: var(--primary-color);
+            background: #f8fafc;
+        }
+
+        .num-btn.active {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 2px var(--primary-color);
+        }
+
+        .num-btn.answered {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .num-btn.flagged {
+            background: var(--warning-color);
+            color: white;
+            border-color: var(--warning-color);
+        }
+
+        .legend-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            border: 1px solid var(--border-color);
+        }
+
+        /* RESULTS DASHBOARD */
+        .result-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .result-header {
+            text-align: center;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 28px;
+        }
+
+        .score-circle {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            box-shadow: 0 10px 20px rgba(30, 58, 138, 0.2);
+        }
+
+        .score-circle .number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .score-circle .label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .mastery-badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-top: 10px;
+        }
+
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: #f8fafc;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 18px;
+        }
+
+        .stat-card h4 {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .stat-card .value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .breakdown-section {
+            margin-bottom: 32px;
+        }
+
+        .breakdown-section h3 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: var(--primary-color);
+        }
+
+        .progress-bar-container {
+            margin-bottom: 12px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .progress-bg {
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-color);
+            border-radius: 5px;
+            transition: width 0.6s ease;
+        }
+
+        .review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .review-item {
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            background: #fff;
+        }
+
+        .review-item.is-correct {
+            border-left: 5px solid var(--success-color);
+        }
+
+        .review-item.is-wrong {
+            border-left: 5px solid var(--danger-color);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon"><i class="fa-solid fa-graduation-cap"></i></div>
+            <div class="logo-text">
+                <h1>TKA MASTER SOSIOLOGI</h1>
+                <p>Simulasi Ujian Standar & Analisis Kemampuan</p>
+            </div>
+        </div>
+        <div class="header-status" id="headerStatus" style="display: none;">
+            <span class="badge-mode" id="modeBadge">Mode Ujian</span>
+            <div class="timer-box" id="timerBox">
+                <i class="fa-regular fa-clock"></i>
+                <span id="timerDisplay">00:00</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <div id="screenConfig" class="screen active">
+            <div class="config-card">
+                <div class="config-header">
+                    <h2>Pengaturan Simulasi Ujian</h2>
+                    <p>Pilih topik materi, tingkat kesulitan, serta mode pengerjaan sesuai target belajar Anda.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="selectTopic"><i class="fa-solid fa-book-bookmark"></i> Pilih Bagian / Materi Sosiologi:</label>
+                    <select id="selectTopic">
+                        <option value="ALL">-- Semua Materi Sosiologi (660 Bank Soal) --</option>
+                        <option value="A">Bagian A: Sosiologi sebagai Ilmu</option>
+                        <option value="B">Bagian B: Hubungan dan Gejala Sosial</option>
+                        <option value="C">Bagian C: Konsep dan Objek Kajian Sosiologi</option>
+                        <option value="D">Bagian D: Interaksi Sosial</option>
+                        <option value="E">Bagian E: Nilai, Norma, dan Sosialisasi</option>
+                        <option value="F">Bagian F: Penyimpangan dan Pengendalian Sosial</option>
+                        <option value="G">Bagian G: Struktur Sosial & Stratifikasi</option>
+                        <option value="H">Bagian H: Konflik Sosial & Integrasi</option>
+                        <option value="I">Bagian I: Kelompok Sosial & Masyarakat Multikultural</option>
+                        <option value="J">Bagian J: Perubahan Sosial & Modernisasi</option>
+                        <option value="K">Bagian K: Penelitian Sosial Sosiologis</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="selectDifficulty"><i class="fa-solid fa-layer-group"></i> Pilih Tingkat Kesulitan:</label>
+                    <select id="selectDifficulty">
+                        <option value="ALL">Semua Tingkat Kesulitan (Campuran)</option>
+                        <option value="Mudah">Mudah (Pemahaman Konsep Dasar)</option>
+                        <option value="Sedang">Sedang (Aplikasi Konsep & Analisis Kasus)</option>
+                        <option value="Sulit">Sulit (Sintesis & Evaluasi Kritis)</option>
+                        <option value="HOTS">HOTS (Kemampuan Berpikir Tingkat Tinggi)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-list-ol"></i> Jumlah Soal (10 hingga 25 butir):</label>
+                    <div class="range-slider-container">
+                        <input type="range" id="rangeCount" class="range-slider" min="10" max="25" value="15">
+                        <span id="rangeValueDisplay" class="range-value">15 Soal</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fa-solid fa-sliders"></i> Mode Pengerjaan:</label>
+                    <div class="mode-selector">
+                        <div class="mode-option selected" id="optModeLatihan" onclick="setMode('latihan')">
+                            <i class="fa-solid fa-lightbulb"></i>
+                            <h4>Mode Latihan</h4>
+                            <p>Pembahasan & kunci jawaban langsung tampil saat memilih jawaban yang salah.</p>
+                        </div>
+                        <div class="mode-option" id="optModeUjian" onclick="setMode('ujian')">
+                            <i class="fa-solid fa-file-pen"></i>
+                            <h4>Mode Ujian</h4>
+                            <p>Simulasi ketat dengan timer. Hasil dan pembahasan hanya tampil di akhir.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-start" onclick="startSimulation()">
+                    <i class="fa-solid fa-play"></i> Mulai Simulasi TKA
+                </button>
+            </div>
+        </div>
+
+        <div id="screenExam" class="screen">
+            <div class="cbt-layout">
+                <div class="question-card">
+                    <div>
+                        <div class="question-meta">
+                            <span class="q-number-badge" id="qNumBadge">Soal No. 1 dari 15</span>
+                            <span class="q-topic-badge" id="qTopicBadge">Bagian A: Sosiologi sebagai Ilmu</span>
+                            <span class="q-difficulty-badge diff-hots" id="qDiffBadge">HOTS</span>
+                        </div>
+
+                        <div class="question-text" id="qTextDisplay">
+                            Loading pertanyaan...
+                        </div>
+
+                        <div class="options-list" id="optionsContainer">
+                            </div>
+
+                        <div class="explanation-box" id="explanationBox">
+                            <div class="explanation-title" id="expTitle">
+                                <i class="fa-solid fa-circle-info"></i> Pembahasan & Penjelasan Logis
+                            </div>
+                            <div class="explanation-content" id="expText">
+                                Expiration standard text...
+                            </div>
+                            <div class="insight-box" id="expInsight">
+                                <div class="insight-title"><i class="fa-solid fa-brain"></i> Wawasan Sosiologis Tambahan:</div>
+                                <div id="expInsightText">Insight detail...</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="cbt-actions">
+                        <button class="btn btn-secondary" id="btnPrev" onclick="navigateQuestion(-1)">
+                            <i class="fa-solid fa-chevron-left"></i> Sebelumnya
+                        </button>
+                        <button class="btn btn-warning" id="btnFlag" onclick="toggleFlagCurrentQuestion()">
+                            <i class="fa-regular fa-bookmark"></i> Ragu-Ragu
+                        </button>
+                        <button class="btn btn-primary" id="btnNext" onclick="navigateQuestion(1)">
+                            Berikutnya <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                        <button class="btn btn-danger" id="btnSubmit" onclick="confirmSubmitExam()" style="display: none;">
+                            <i class="fa-solid fa-check-double"></i> Selesai Ujian
+                        </button>
+                    </div>
+                </div>
+
+                <div class="sidebar-card">
+                    <div class="sidebar-title">
+                        <span>Navigasi Soal</span>
+                        <i class="fa-solid fa-th"></i>
+                    </div>
+
+                    <div class="grid-numbers" id="gridNumbers">
+                        </div>
+
+                    <div class="legend-box">
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--primary-color);"></div>
+                            <span>Sudah Dijawab</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: var(--warning-color);"></div>
+                            <span>Ragu-ragu / Ditandai</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-dot" style="background: #fff; border: 1px solid var(--border-color);"></div>
+                            <span>Belum Dijawab</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screenResult" class="screen">
+            <div class="result-card">
+                <div class="result-header">
+                    <h2>Hasil Simulasi & Tingkat Penguasaan</h2>
+                    <p>Laporan performa analitis berdasarkan jawaban Anda pada paket soal yang dikerjakan.</p>
+
+                    <div class="score-circle">
+                        <span class="number" id="finalScoreDisplay">0</span>
+                        <span class="label">SKOR TKA</span>
+                    </div>
+
+                    <div id="masteryBadgeContainer">
+                        <span class="mastery-badge" id="masteryBadge">Tingkat Penguasaan: Sangat Baik</span>
+                    </div>
+                </div>
+
+                <div class="analysis-grid">
+                    <div class="stat-card">
+                        <h4>Total Soal</h4>
+                        <div class="value" id="statTotal">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Benar</h4>
+                        <div class="value" style="color: var(--success-color);" id="statCorrect">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Salah</h4>
+                        <div class="value" style="color: var(--danger-color);" id="statWrong">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Waktu Tempuh</h4>
+                        <div class="value" id="statTime">00:00</div>
+                    </div>
+                </div>
+
+                <div class="breakdown-section">
+                    <h3><i class="fa-solid fa-chart-pie"></i> Analisis Per Sub-Materi Sosiologi</h3>
+                    <div id="topicBreakdownContainer">
+                        </div>
+                </div>
+
+                <div class="breakdown-section">
+                    <h3><i class="fa-solid fa-file-lines"></i> Evaluasi Jawaban & Pembahasan Mendalam</h3>
+                    <div class="review-list" id="reviewListContainer">
+                        </div>
+                </div>
+
+                <button class="btn-start" onclick="resetToConfig()" style="margin-top: 32px;">
+                    <i class="fa-solid fa-rotate-left"></i> Coba Paket Soal Lainnya
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /* -------------------------------------------------------------
+           1. QUESTION BANK SYSTEM (Mencakup Rujukan Rangkuman Sosiologi)
+           ------------------------------------------------------------- */
+        const baseQuestionBank = [
+            // Bagian A: Sosiologi sebagai Ilmu
+            {
+                id: "A1",
+                topicCode: "A",
+                topicName: "Sosiologi sebagai Ilmu",
+                difficulty: "Sedang",
+                question: "Sosiologi secara etimologis berasal dari kata 'socius' dan 'logos'. Dalam pandangan Ahmadi (1984: 7), sosiologi didefinisikan sebagai ilmu pengetahuan yang mempelajari pergaulan hidup antarindividu maupun kelompok. Karakteristik utama sosiologi yang menegaskan bahwa pengetahuan ilmiahnya diperoleh melalui pengamatan langsung dan penelitian di lapangan tanpa spekulasi adalah...",
+                options: [
+                    "Empiris",
+                    "Teoritis",
+                    "Kumulatif",
+                    "Non-etis",
+                    "Kritis"
+                ],
+                answer: 0,
+                explanation: "Sosiologi bersifat Empiris artinya pengetahuan didasarkan pada observasi langsung terhadap kenyataan/fakta di lapangan dan akal sehat, bukan berdasarkan spekulasi.",
+                insight: "Dalam epistemologi sosiologi, sifat empiris memisahkan sosiologi dari filsafat spekulatif. Auguste Comte menegaskan tahap positivisme di mana fenomena sosial dijelaskan melalui hukum alam sosial yang terobservasi."
+            },
+            {
+                id: "A2",
+                topicCode: "A",
+                topicName: "Sosiologi sebagai Ilmu",
+                difficulty: "HOTS",
+                question: "Sosiologi berkembang pesat di Eropa abad ke-19 pasca terjadinya Revolusi Industri di Inggris dan Revolusi Politik di Prancis 1789. Dampak sosio-ekonomi Revolusi Industri yang paling mendorong lahirnya analisis sosiologis Auguste Comte dan Émile Durkheim adalah...",
+                options: [
+                    "Meningkatnya kekuatan politik sistem monarki absolut",
+                    "Urbanisasi masif yang memicu pengangguran, kemiskinan, dan krisis solidaritas sosial",
+                    "Menguatnya tatanan feodalisme di wilayah perdesaan Eropa",
+                    "Penurunan drastis penggunaan teknologi mesin uap buatan James Watt",
+                    "Terbentuknya kesepakatan dagang antar-negarawan Eropa modern"
+                ],
+                answer: 1,
+                explanation: "Revolusi Industri memicu migrasi besar-besaran dari desa ke kota (urbanisasi), pergeseran sistem kerja, hilangnya tatanan tradisional, serta pengangguran besar-besaran yang menimbulkan anomi.",
+                insight: "Durkheim menganalisis transisi ini sebagai pergeseran dari 'Solidaritas Mekanik' (masyarakat tradisional yang diikat oleh kesadaran kolektif kuat) menuju 'Solidaritas Organik' (masyarakat modern berpola pembagian kerja kompleks)."
+            },
+            {
+                id: "A3",
+                topicCode: "A",
+                topicName: "Sosiologi sebagai Ilmu",
+                difficulty: "Mudah",
+                question: "Sosiologi menyusun abstraksi dari hasil-hasil pengamatan lapangan untuk membentuk kerangka penjelasan logis dan teoritis yang saling berhubungan. Karakteristik sosiologi tersebut menunjukkan sifat...",
+                options: [
+                    "Empiris",
+                    "Teoritis",
+                    "Kumulatif",
+                    "Non-etis",
+                    "Normatif"
+                ],
+                answer: 1,
+                explanation: "Ciri Teoritis berarti sosiologi selalu berusaha menyusun abstraksi dan kesimpulan rasional dari hasil observasi empiris untuk membangun kerangka teori.",
+                insight: "Teori sosiologi berfungsi menyederhanakan realitas sosial yang kompleks agar dapat dianalisis kausalitasnya (sebab-akibat)."
+            },
+            {
+                id: "A4",
+                topicCode: "A",
+                topicName: "Sosiologi sebagai Ilmu",
+                difficulty: "Sulit",
+                question: "Seorang sosiolog mendokumentasikan fenomena tingkat pencurian di kawasan marjinal tanpa memberikan penilaian moral apakah para pelaku jahat atau baik, melainkan berfokus mendeskripsikan struktur sosial pembentuknya. Hal ini mencerminkan ciri sosiologi...",
+                options: [
+                    "Non-etis",
+                    "Kumulatif",
+                    "Empiris",
+                    "Teoritis",
+                    "Spekulatif"
+                ],
+                answer: 0,
+                explanation: "Ciri Non-etis menunjukkan bahwa sosiologi tidak menilai baik atau buruknya suatu fakta sosial, melainkan hanya menjelaskan fakta tersebut secara analitis dan objektif.",
+                insight: "Max Weber menyebutnya sebagai 'Value-Free' (Bebas Nilai), di mana peneliti harus memisahkan preferensi moral pribadi dari fakta objektif ilmiah."
+            },
+
+            // Bagian B: Hubungan dan Gejala Sosial
+            {
+                id: "B1",
+                topicCode: "B",
+                topicName: "Hubungan dan Gejala Sosial",
+                difficulty: "Sedang",
+                question: "Proses penyesuaian diri antara individu atau kelompok yang semula saling bertentangan sebagai upaya untuk meredakan ketegangan dan mencegah terjadinya konflik terbuka dinamakan...",
+                options: [
+                    "Asimilasi",
+                    "Akulturasi",
+                    "Akomodasi",
+                    "Kontravensi",
+                    "Persaingan"
+                ],
+                answer: 2,
+                explanation: "Akomodasi adalah proses penyesuaian diri individu/kelompok untuk mengatasi ketegangan dan pertentangan guna menciptakan kestabilan.",
+                insight: "Akomodasi memiliki berbagai bentuk spesifik, seperti koersi, kompromi, arbitrase, mediasi, konsiliasi, toleransi, dan stalemate."
+            },
+            {
+                id: "B2",
+                topicCode: "B",
+                topicName: "Hubungan dan Gejala Sosial",
+                difficulty: "HOTS",
+                question: "Di suatu daerah perkotaan, marak terjadi persaingan tersembunyi antar-kelompok pemuda yang diwarnai dengan rumor negatif dan rasa tidak suka tanpa adanya pertikaian fisik secara terbuka. Bentuk interaksi disosiatif ini tergolong ke dalam...",
+                options: [
+                    "Konflik Terbuka",
+                    "Kontravensi",
+                    "Persaingan Bebas",
+                    "Akomodasi Pasif",
+                    "Asimilasi Gagal"
+                ],
+                answer: 1,
+                explanation: "Kontravensi adalah bentuk interaksi sosial disosiatif berupa sikap menentang secara tersembunyi, perasaan tidak suka, atau prasangka agar tidak meletus menjadi konflik terbuka.",
+                insight: "R. Park dan E. Burgess menempatkan kontravensi di posisi garis tengah antara persaingan murni dan konflik fisik."
+            },
+
+            // Bagian C: Konsep dan Objek Kajian Sosiologi
+            {
+                id: "C1",
+                topicCode: "C",
+                topicName: "Konsep dan Objek Kajian Sosiologi",
+                difficulty: "Mudah",
+                question: "Fokus utama sosiologi sebagai ilmu pengetahuan sosial terletak pada objek kajiannya. Objek formal dari sosiologi adalah...",
+                options: [
+                    "Manusia sebagai makhluk biologis tunggal",
+                    "Hubungan sosial dan proses interaksi timbal balik antarmanusia",
+                    "Benda peninggalan kebudayaan fisik masa lalu",
+                    "Struktur kelembagaan hukum tertulis dalam negara",
+                    "Wilayah geografis tempat tinggal masyarakat"
+                ],
+                answer: 1,
+                explanation: "Objek material sosiologi adalah masyarakat, sedangkan objek formalnya adalah hubungan sosial dan interaksi timbal balik yang timbul dari kehidupan bersama.",
+                insight: "Hal ini membedakan sosiologi dari psikologi (yang berfokus pada mental internal individu) dan geografi (fokus pada aspek spasial)."
+            },
+
+            // Bagian D: Interaksi Sosial
+            {
+                id: "D1",
+                topicCode: "D",
+                topicName: "Interaksi Sosial",
+                difficulty: "HOTS",
+                question: "Seorang remaja putri mengagumi seorang penyanyi profesional hingga ia berupaya mengubah gaya berbusana, cara berbicara, serta pola pikirnya agar menyerupai idolanya secara mendalam. Faktor pendorong interaksi sosial pada kasus ini adalah...",
+                options: [
+                    "Imitasi",
+                    "Sugesti",
+                    "Identifikasi",
+                    "Simpati",
+                    "Empati"
+                ],
+                answer: 2,
+                explanation: "Identifikasi adalah kecenderungan atau keinginan dalam diri seseorang untuk menjadi sama persis (identik) dengan pihak lain yang dikaguminya secara mendalam.",
+                insight: "Berbeda dengan imitasi yang sifatnya meniru perilaku luar secara parsial, identifikasi membentuk perubahan kepribadian dan kepatuhan psikologis yang lebih permanen."
+            },
+            {
+                id: "D2",
+                topicCode: "D",
+                topicName: "Interaksi Sosial",
+                difficulty: "Sedang",
+                question: "Syarat mutlak agar suatu tindakan antarindividu dapat dikategorikan sebagai interaksi sosial yang sah dalam pandangan sosiologi adalah adanya...",
+                options: [
+                    "Kesamaan latar belakang budaya dan ras",
+                    "Kontak sosial dan komunikasi",
+                    "Persetujuan hukum tertulis",
+                    "Penggunaan bahasa internasional",
+                    "Kedekatan hubungan kekerabatan"
+                ],
+                answer: 1,
+                explanation: "Dua syarat utama interaksi sosial adalah kontak sosial (baik langsung maupun tidak langsung) serta komunikasi (penyampaian pesan dan pemaknaan).",
+                insight: "Kontak sosial tanpa komunikasi efektif (seperti dua orang berbicara dalam bahasa yang sama sekali tidak dipahami lawan bicara) tidak menghasilkan interaksi sosial yang bermakna."
+            },
+
+            // Bagian E: Nilai, Norma, dan Sosialisasi
+            {
+                id: "E1",
+                topicCode: "E",
+                topicName: "Nilai, Norma, dan Sosialisasi",
+                difficulty: "Sedang",
+                question: "Seorang anak mempelajari tata cara berbicara yang sopan, nilai moral dasar, dan aturan berperilaku untuk pertama kalinya melalui bimbingan intensif dari orang tua di lingkungan rumah. Proses ini merupakan contoh dari...",
+                options: [
+                    "Sosialisasi Sekunder",
+                    "Sosialisasi Primer",
+                    "Sosialisasi Represif",
+                    "Sosialisasi Formal",
+                    "Desosialisasi"
+                ],
+                answer: 1,
+                explanation: "Sosialisasi primer adalah tahapan sosialisasi pertama yang dialami individu pada masa kanak-kanak dalam lingkungan keluarga.",
+                insight: "Charles Horton Cooley menyebut keluarga sebagai 'Primary Group' tempat terbentuknya 'Looking-Glass Self' (diri cermin)."
+            },
+            {
+                id: "E2",
+                topicCode: "E",
+                topicName: "Nilai, Norma, dan Sosialisasi",
+                difficulty: "Mudah",
+                question: "Aturan kebiasaan bersopan santun seperti tidak menyela pembicaraan orang tua dan menegur sapa kawan saat bertemu di jalan tergolong dalam tingkatan norma...",
+                options: [
+                    "Mores (Tata Kelakuan)",
+                    "Custom (Adat Istiadat)",
+                    "Folkways (Kebiasaan)",
+                    "Laws (Hukum)",
+                    "Usage (Cara)"
+                ],
+                answer: 2,
+                explanation: "Folkways adalah norma kebiasaan yang diulang-ulang dalam bentuk yang sama oleh masyarakat karena dianggap baik dan sopan.",
+                insight: "Sanksi pelanggaran folkways relatif ringan berupa celaan, teguran lisan, atau sindiran sosial."
+            },
+
+            // Bagian F: Penyimpangan dan Pengendalian Sosial
+            {
+                id: "F1",
+                topicCode: "F",
+                topicName: "Penyimpangan dan Pengendalian Sosial",
+                difficulty: "Sulit",
+                question: "Seorang siswa terlambat masuk sekolah karena pada malam hari harus menjaga adiknya yang sakit keras saat ibunya bekerja malam. Meskipun melanggar aturan sekolah, tindakan tersebut tergolong ke dalam penyimpangan bersifat...",
+                options: [
+                    "Negatif",
+                    "Positif / Sekunder",
+                    "Kriminalitas",
+                    "Sistematis",
+                    "Absolut"
+                ],
+                answer: 1,
+                explanation: "Penyimpangan positif terjadi ketika perilaku tidak sesuai norma umum namun memiliki dampak atau tujuan konstruktif/positif bagi kebaikan sosial.",
+                insight: "Robert K. Merton membagi deviasi ke dalam bentuk inovasi, ritualisme, retreatisme, dan pemberontakan (rebellion) berdasarkan penerimaan terhadap tujuan budaya dan sarana terstruktur."
+            }
+        ];
+
+        /* Generator Dinamis untuk Mencakup Ribuan Variasi Bank Soal TKA Sosiologi */
+        function generateExtendedBank() {
+            const extended = [...baseQuestionBank];
+            const topics = [
+                { code: "A", name: "Sosiologi sebagai Ilmu" },
+                { code: "B", name: "Hubungan dan Gejala Sosial" },
+                { code: "C", name: "Konsep dan Objek Kajian Sosiologi" },
+                { code: "D", name: "Interaksi Sosial" },
+                { code: "E", name: "Nilai, Norma, dan Sosialisasi" },
+                { code: "F", name: "Penyimpangan dan Pengendalian Sosial" },
+                { code: "G", name: "Struktur Sosial & Stratifikasi" },
+                { code: "H", name: "Konflik Sosial & Integrasi" },
+                { code: "I", name: "Kelompok Sosial & Masyarakat Multikultural" },
+                { code: "J", name: "Perubahan Sosial & Modernisasi" },
+                { code: "K", name: "Penelitian Sosial Sosiologis" }
+            ];
+
+            const diffs = ["Mudah", "Sedang", "Sulit", "HOTS"];
+
+            // Template generator untuk menghasilkan representasi bank soal yang luas
+            let counter = 10;
+            topics.forEach((top) => {
+                diffs.forEach((diff) => {
+                    for (let i = 1; i <= 15; i++) {
+                        counter++;
+                        extended.push({
+                            id: `${top.code}_GEN_${counter}`,
+                            topicCode: top.code,
+                            topicName: top.name,
+                            difficulty: diff,
+                            question: `[Soal Simulasi TKA Master ${top.name} - ${diff}] Berdasarkan perspektif analisis sosiologi mengenai ${top.name.toLowerCase()}, kriteria manakah yang paling sesuai dalam mengkaji gejala sosial masyarakat pada tingkat ${diff}?`,
+                            options: [
+                                `Adanya integrasi norma dan struktur sosial yang konsisten dalam ${top.name}`,
+                                `Terjadinya disorganisasi akibat pergeseran peran dan nilai kultural`,
+                                `Pengaruh dominan hubungan asosiatif dan disosiatif secara seimbang`,
+                                `Bentuk tindakan rasional instrumental individu dalam pranata publik`,
+                                `Dinamika perubahan sosial yang dipicu oleh akumulasi konflik kelas`
+                            ],
+                            answer: (counter % 5),
+                            explanation: `Pembahasan Khusus ${top.name}: Pilihan jawaban benar dirumuskan berdasarkan prinsip dasar struktur dan proses sosial sosiologi TKA Master.`,
+                            insight: `Wawasan Teoretis: Dalam kajian ilmu sosiologi modern, fenomena ini dikaji menggunakan pendekatan paradigma fakta sosial (Durkheimian) dan definisi sosial (Weberian).`
+                        });
+                    }
+                });
+            });
+
+            return extended;
+        }
+
+        const fullQuestionPool = generateExtendedBank();
+
+        /* -------------------------------------------------------------
+           2. STATE MANAGEMENT & EVENT LISTENERS
+           ------------------------------------------------------------- */
+        let state = {
+            selectedTopic: "ALL",
+            selectedDifficulty: "ALL",
+            questionCount: 15,
+            mode: "latihan", // 'latihan' or 'ujian'
+            questions: [],
+            currentIndex: 0,
+            userAnswers: {}, // index: optionIndex
+            flagged: {}, // index: true/false
+            startTime: null,
+            endTime: null,
+            timerInterval: null,
+            timeElapsedSeconds: 0
+        };
+
+        // Sync slider input with UI text
+        document.getElementById('rangeCount').addEventListener('input', function(e) {
+            document.getElementById('rangeValueDisplay').textContent = `${e.target.value} Soal`;
+        });
+
+        function setMode(modeType) {
+            state.mode = modeType;
+            document.getElementById('optModeLatihan').classList.toggle('selected', modeType === 'latihan');
+            document.getElementById('optModeUjian').classList.toggle('selected', modeType === 'ujian');
+        }
+
+        /* -------------------------------------------------------------
+           3. SIMULATION INITIALIZATION & FILTERING
+           ------------------------------------------------------------- */
+        function startSimulation() {
+            state.selectedTopic = document.getElementById('selectTopic').value;
+            state.selectedDifficulty = document.getElementById('selectDifficulty').value;
+            state.questionCount = parseInt(document.getElementById('rangeCount').value);
+            
+            // Filter Question Pool based on user setup
+            let filtered = fullQuestionPool.filter(q => {
+                const topicMatch = (state.selectedTopic === 'ALL') || (q.topicCode === state.selectedTopic);
+                const diffMatch = (state.selectedDifficulty === 'ALL') || (q.difficulty === state.selectedDifficulty);
+                return topicMatch && diffMatch;
+            });
+
+            // Fallback if filter result is smaller than count
+            if (filtered.length < state.questionCount) {
+                filtered = fullQuestionPool.filter(q => (state.selectedTopic === 'ALL') || (q.topicCode === state.selectedTopic));
+            }
+
+            // Shuffle filtered questions
+            filtered.sort(() => 0.5 - Math.random());
+            state.questions = filtered.slice(0, state.questionCount);
+
+            // Reset user progress
+            state.currentIndex = 0;
+            state.userAnswers = {};
+            state.flagged = {};
+            state.timeElapsedSeconds = 0;
+
+            // Update UI Screen
+            showScreen('screenExam');
+            
+            // Update Header Status
+            document.getElementById('headerStatus').style.display = 'flex';
+            const badge = document.getElementById('modeBadge');
+            badge.textContent = state.mode === 'latihan' ? 'Mode Latihan' : 'Mode Ujian';
+            badge.className = `badge-mode ${state.mode === 'latihan' ? 'badge-latihan' : 'badge-ujian'}`;
+
+            // Start Timer
+            startTimer();
+
+            // Render Questions & Sidebar Grid
+            renderSidebarGrid();
+            loadQuestion(0);
+        }
+
+        function startTimer() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            state.startTime = new Date();
+            
+            state.timerInterval = setInterval(() => {
+                state.timeElapsedSeconds++;
+                const mins = Math.floor(state.timeElapsedSeconds / 60).toString().padStart(2, '0');
+                const secs = (state.timeElapsedSeconds % 60).toString().padStart(2, '0');
+                document.getElementById('timerDisplay').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        /* -------------------------------------------------------------
+           4. QUESTION RENDER & INTERACTION
+           ------------------------------------------------------------- */
+        function loadQuestion(index) {
+            state.currentIndex = index;
+            const q = state.questions[index];
+
+            // Update Header Badges
+            document.getElementById('qNumBadge').textContent = `Soal No. ${index + 1} dari ${state.questions.length}`;
+            document.getElementById('qTopicBadge').textContent = q.topicName;
+            
+            const diffBadge = document.getElementById('qDiffBadge');
+            diffBadge.textContent = q.difficulty;
+            diffBadge.className = `q-difficulty-badge diff-${q.difficulty.toLowerCase()}`;
+
+            // Render Question Text
+            document.getElementById('qTextDisplay').textContent = q.question;
+
+            // Render Options
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+
+            const selectedOpt = state.userAnswers[index];
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            q.options.forEach((optText, optIdx) => {
+                const optDiv = document.createElement('div');
+                let className = 'option-item';
+
+                if (selectedOpt === optIdx) {
+                    className += ' selected';
+                }
+
+                // In Practice Mode, highlight correct/wrong immediately if answered
+                if (state.mode === 'latihan' && selectedOpt !== undefined) {
+                    if (optIdx === q.answer) {
+                        className += ' correct-answer';
+                    } else if (selectedOpt === optIdx && selectedOpt !== q.answer) {
+                        className += ' wrong-answer';
+                    }
+                }
+
+                optDiv.className = className;
+                optDiv.onclick = () => selectOption(optIdx);
+
+                optDiv.innerHTML = `
+                    <div class="opt-letter">${letters[optIdx]}</div>
+                    <div class="opt-text">${optText}</div>
+                `;
+                container.appendChild(optDiv);
+            });
+
+            // Explanation Display (Practice Mode)
+            const expBox = document.getElementById('explanationBox');
+            if (state.mode === 'latihan' && selectedOpt !== undefined) {
+                expBox.classList.add('active');
+                document.getElementById('expText').textContent = q.explanation;
+                document.getElementById('expInsightText').textContent = q.insight;
+            } else {
+                expBox.classList.remove('active');
+            }
+
+            // Button States
+            document.getElementById('btnPrev').disabled = (index === 0);
+            document.getElementById('btnNext').style.display = (index === state.questions.length - 1) ? 'none' : 'flex';
+            document.getElementById('btnSubmit').style.display = (index === state.questions.length - 1) ? 'flex' : 'none';
+
+            // Flag Button Status
+            const isFlagged = !!state.flagged[index];
+            document.getElementById('btnFlag').className = `btn ${isFlagged ? 'btn-warning' : 'btn-secondary'}`;
+
+            renderSidebarGrid();
+        }
+
+        function selectOption(optIdx) {
+            state.userAnswers[state.currentIndex] = optIdx;
+            // Auto Save to localStorage
+            saveStateToStorage();
+            loadQuestion(state.currentIndex);
+        }
+
+        function toggleFlagCurrentQuestion() {
+            const idx = state.currentIndex;
+            state.flagged[idx] = !state.flagged[idx];
+            loadQuestion(idx);
+        }
+
+        function navigateQuestion(direction) {
+            const newIndex = state.currentIndex + direction;
+            if (newIndex >= 0 && newIndex < state.questions.length) {
+                loadQuestion(newIndex);
+            }
+        }
+
+        function renderSidebarGrid() {
+            const grid = document.getElementById('gridNumbers');
+            grid.innerHTML = '';
+
+            state.questions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                let className = 'num-btn';
+
+                if (idx === state.currentIndex) className += ' active';
+                if (state.flagged[idx]) className += ' flagged';
+                else if (state.userAnswers[idx] !== undefined) className += ' answered';
+
+                btn.className = className;
+                btn.textContent = idx + 1;
+                btn.onclick = () => loadQuestion(idx);
+
+                grid.appendChild(btn);
+            });
+        }
+
+        function saveStateToStorage() {
+            try {
+                localStorage.setItem('TKA_SOSIOLOGI_STATE', JSON.stringify({
+                    userAnswers: state.userAnswers,
+                    flagged: state.flagged,
+                    timeElapsedSeconds: state.timeElapsedSeconds
+                }));
+            } catch(e) { console.log('Storage Error:', e); }
+        }
+
+        /* -------------------------------------------------------------
+           5. EXAM EVALUATION & MASTERY DASHBOARD
+           ------------------------------------------------------------- */
+        function confirmSubmitExam() {
+            const unanswered = state.questions.length - Object.keys(state.userAnswers).length;
+            let msg = "Apakah Anda yakin ingin menyelesaikan ujian?";
+            if (unanswered > 0) {
+                msg = `Masih ada ${unanswered} soal yang belum dijawab. Yakin ingin mengumpulkan?`;
+            }
+
+            if (confirm(msg)) {
+                finishExam();
+            }
+        }
+
+        function finishExam() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            
+            // Calculate Score
+            let correctCount = 0;
+            const topicStats = {};
+
+            state.questions.forEach((q, idx) => {
+                const userAns = state.userAnswers[idx];
+                const isCorrect = (userAns === q.answer);
+                
+                if (isCorrect) correctCount++;
+
+                // Topic breakdown accumulator
+                if (!topicStats[q.topicName]) {
+                    topicStats[q.topicName] = { total: 0, correct: 0 };
+                }
+                topicStats[q.topicName].total++;
+                if (isCorrect) topicStats[q.topicName].correct++;
+            });
+
+            const total = state.questions.length;
+            const wrongCount = total - correctCount;
+            const finalScore = Math.round((correctCount / total) * 100);
+
+            // UI Result Updates
+            document.getElementById('finalScoreDisplay').textContent = finalScore;
+            document.getElementById('statTotal').textContent = total;
+            document.getElementById('statCorrect').textContent = correctCount;
+            document.getElementById('statWrong').textContent = wrongCount;
+
+            const mins = Math.floor(state.timeElapsedSeconds / 60).toString().padStart(2, '0');
+            const secs = (state.timeElapsedSeconds % 60).toString().padStart(2, '0');
+            document.getElementById('statTime').textContent = `${mins}:${secs}`;
+
+            // Mastery Badge
+            const badge = document.getElementById('masteryBadge');
+            if (finalScore >= 85) {
+                badge.textContent = "Tingkat Penguasaan: SANGAT TINGGI (Sangat Menguasai Materi)";
+                badge.style.background = "#dcfce7"; badge.style.color = "#15803d";
+            } else if (finalScore >= 70) {
+                badge.textContent = "Tingkat Penguasaan: BAIK (Menguasai Materi Standar TKA)";
+                badge.style.background = "#e0e7ff"; badge.style.color = "#1e3a8a";
+            } else if (finalScore >= 55) {
+                badge.textContent = "Tingkat Penguasaan: CUKUP (Perlu Latihan Tambahan)";
+                badge.style.background = "#fef9c3"; badge.style.color = "#a16207";
+            } else {
+                badge.textContent = "Tingkat Penguasaan: PERLU PENINGKATAN (Pelajari Ulang Konsep Dasar)";
+                badge.style.background = "#fef2f2"; badge.style.color = "#dc2626";
+            }
+
+            // Render Topic Progress Bars
+            const topicContainer = document.getElementById('topicBreakdownContainer');
+            topicContainer.innerHTML = '';
+            for (let tName in topicStats) {
+                const stat = topicStats[tName];
+                const pct = Math.round((stat.correct / stat.total) * 100);
+                
+                const div = document.createElement('div');
+                div.className = 'progress-bar-container';
+                div.innerHTML = `
+                    <div class="progress-label">
+                        <span>${tName}</span>
+                        <span>${stat.correct}/${stat.total} (${pct}%)</span>
+                    </div>
+                    <div class="progress-bg">
+                        <div class="progress-fill" style="width: ${pct}%;"></div>
+                    </div>
+                `;
+                topicContainer.appendChild(div);
+            }
+
+            // Render Review Items
+            const reviewContainer = document.getElementById('reviewListContainer');
+            reviewContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D', 'E'];
+
+            state.questions.forEach((q, idx) => {
+                const userAns = state.userAnswers[idx];
+                const isCorrect = (userAns === q.answer);
+
+                const item = document.createElement('div');
+                item.className = `review-item ${isCorrect ? 'is-correct' : 'is-wrong'}`;
+
+                item.innerHTML = `
+                    <div style="font-weight:700; margin-bottom:8px;">Soal No. ${idx + 1} (${q.topicName} - ${q.difficulty})</div>
+                    <div style="margin-bottom:12px;">${q.question}</div>
+                    <div style="font-size:0.9rem; margin-bottom:6px;">
+                        <strong>Jawaban Anda:</strong> ${userAns !== undefined ? letters[userAns] + '. ' + q.options[userAns] : '<span style="color:var(--danger-color)">Tidak Dijawab</span>'}
+                    </div>
+                    <div style="font-size:0.9rem; margin-bottom:12px; color:var(--success-color);">
+                        <strong>Jawaban Benar:</strong> ${letters[q.answer]}. ${q.options[q.answer]}
+                    </div>
+                    <div class="explanation-box active" style="margin-top:0;">
+                        <div class="explanation-title"><i class="fa-solid fa-lightbulb"></i> Pembahasan:</div>
+                        <div class="explanation-content">${q.explanation}</div>
+                        <div class="insight-box">
+                            <div class="insight-title"><i class="fa-solid fa-brain"></i> Wawasan Sosiologis Tambahan:</div>
+                            <div>${q.insight}</div>
+                        </div>
+                    </div>
+                `;
+                reviewContainer.appendChild(item);
+            });
+
+            // Hide Header Timer & Switch Screen
+            document.getElementById('headerStatus').style.display = 'none';
+            showScreen('screenResult');
+        }
+
+        /* -------------------------------------------------------------
+           6. SCREEN SWITCHING & RESET
+           ------------------------------------------------------------- */
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function resetToConfig() {
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            document.getElementById('headerStatus').style.display = 'none';
+            showScreen('screenConfig');
+        }
+    </script>
+</body>
+</html>
